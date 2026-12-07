@@ -1,11 +1,8 @@
 # The project's settings
 
-task-master keeps no file of its own. It reads the project's workflow config file: the file the
-project's agent instructions (`CLAUDE.md`, `AGENTS.md`) name for tool and workflow settings, else a
-`workflow.toml` at the project root, else `.claude/task-master.toml`. A project with no such file
-gets `workflow.toml` proposed by `init`; only if the person declines does `init` propose
-`.claude/task-master.toml`, with the same sections. Every board skill finds the file the same way
-and passes its path to the scripts as `--settings`.
+Use the workflow config file named by the project's agent instructions, otherwise
+`workflow.toml` at the project root. If neither exists, `init` proposes `workflow.toml`.
+Every board skill passes that path to the scripts as `--settings`.
 
 ## What is read
 
@@ -23,9 +20,9 @@ status's category (`todo`, `in_progress`, `done`, `canceled`) comes with each ta
 tool; where the tool keeps its own status table in the file (such as `[board.statuses]`), that
 table is where a status gets its category. Status names are spelled as the tool returns them.
 
-The tool is the board command the agent instructions name. A command in `[board]` may be the
-tracker's own CLI the tool runs underneath; where the two differ and the instructions do not say
-which to use, ask.
+Use the board CLI or MCP tools named in the project's agent instructions. A command in
+`[board]` may be the tracker CLI the adapter runs underneath; if the instructions do not
+identify which tool to use, ask.
 
 ## `[process]`
 
@@ -57,8 +54,7 @@ untriaged = "needs-triage"
 ```
 
 Under `flow`, `period_days` and `commitment` do not apply, and `[process.wip]` is expected: a flow
-setup with no stated bound on started work is one the base cannot check
-(`wiki/moving-work/board-rules-by-setup.md`).
+setup with no stated bound on started work cannot be checked.
 
 The declared `sle` is a team agreement, revised rarely. The scripts compute the observed
 percentile on every run; a skill that finds it far from the declared one says so and proposes a
@@ -93,6 +89,6 @@ A task's estimate is its label that is a key of `[board.size]`, read as that key
 
 ## Commands
 
-No commands are recorded. A skill reads the board tool's `--help` (and the help of each
-subcommand it will run) before the first board command of a run, and uses only what the help
-documents. Where the tool reports its capabilities as a command, that is read instead of guessing.
+Use only documented operations. Before the first board operation in a run, learn the
+adapter's capabilities from CLI help or MCP tool descriptions and schemas, plus documented
+read-only capability discovery when available. See [board](../board/SKILL.md#before-any-job).

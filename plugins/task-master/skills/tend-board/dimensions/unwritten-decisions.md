@@ -9,14 +9,8 @@ language. The words are in the text, so the sign does not rest on a missing fiel
 **Scope:** tasks of kind `queued`, `active`, `handed_off`: title and description. `active` and
 `handed_off` are the stronger case: the run already guessed.
 
-## Read
-
-- `wiki/task-content/conversation-moves-into-the-task.md` — The rule (every decision made and
-  written, or explicitly left to the executor), Sign of violation, When to do it (the deadline is
-  the moment an agent would take the task), and *Fact Stranded Outside the Task*.
-- `wiki/task-content/recoverable-versus-task-only-facts.md`, The decision — a pointer to what the
-  executor can recover from the repository, or to a linked document holding the decision, is not a
-  gap.
+Look up where a decision must be recorded before an agent starts and which facts the executor
+can recover independently.
 
 A decision recorded in a comment and missing from the text is a stranded fact, but the snapshot
 carries no comments: that check goes under `not_covered`.

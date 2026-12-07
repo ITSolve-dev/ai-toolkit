@@ -6,7 +6,6 @@ description: >-
   base and saying which comparisons the history cannot support. Use when asked how the last sprint
   went or why a release finished late. Not for what comes next: schedule.
 argument-hint: "<period name, or a window's start and end> [snapshot taken at its start] [goal, communicated date or forecast]"
-allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/knowledge/**), Read(${CLAUDE_PLUGIN_ROOT}/skills/**), Edit(./.task-master/**), Bash(python ${CLAUDE_PLUGIN_ROOT}/scripts/snapshot.py *), Bash(python ${CLAUDE_PLUGIN_ROOT}/scripts/board_metrics.py *)
 ---
 
 # review-period
@@ -16,8 +15,9 @@ difference. Nothing is written to the board.
 
 ## Process
 
-Plugin root: `${CLAUDE_PLUGIN_ROOT}`. Follow `${CLAUDE_PLUGIN_ROOT}/skills/board/inspector-run.md`
-with `<skill>` = `review-period` and these specifics:
+Follow [the shared inspection run](../board/inspector-run.md) with `<skill>` = `review-period`.
+Resolve [board_metrics.py](../../scripts/board_metrics.py) relative to this installed skill as
+`<metrics script>`.
 
 1. **Settings.** No board: continue only on a snapshot the caller passed. Note `[process].setup`,
    `period_days`, `commitment`, `sle`, `doc`.
@@ -32,17 +32,49 @@ with `<skill>` = `review-period` and these specifics:
 4. **Snapshot.** Scope `sprint:<name>`; under flow `board`, since finishing in a window is not a
    board filter.
 5. **Metrics.** `<start>` and `<end>` are the period's dates:
-   `python ${CLAUDE_PLUGIN_ROOT}/scripts/board_metrics.py .task-master/review-period-snapshot.json --settings <settings> --window-start <start> --window-end <end> [--sprint "<name>"] [--age-at <end>] [--compare <earlier snapshot>] --out .task-master/review-period-metrics.json`
+   `python "<metrics script>" .task-master/review-period-snapshot.json --settings <settings> --window-start <start> --window-end <end> [--sprint "<name>"] [--age-at <end>] [--compare <earlier snapshot>] --out .task-master/review-period-metrics.json`
    - `--sprint` under iterations.
    - `--age-at` under flow, only when `<end>` is not after the snapshot's `taken_at`.
    - `--compare` with an earlier snapshot of the same scope; another scope refuses.
 6. **Question.** What was asked; the period and dates; setup, `period_days`, `commitment`, `sle`,
    `doc`; the earlier snapshot, if any; any goal, communicated date or forecast; what step 3 ruled
    out.
-7. **Dispatch** with `${CLAUDE_PLUGIN_ROOT}/skills/review-period/method.md`.
+7. **Inspect** using the procedure below.
 8. **Relay** the review, conclusion first, with each comparison not made and why.
 
-## Reference files
+## Inspection
 
-- `${CLAUDE_PLUGIN_ROOT}/skills/board/inspector-run.md`: the shared run, step by step.
-- `method.md`: the inspector's procedure and the pages it reads.
+Use the knowledge index to find and open the pages on commitments, plan versus actual,
+unfinished work or flow measures for this setup. Read the question first. State each comparison
+made or ruled out, with the reason. The period's goal and communicated date must come from the
+period's records or the caller; today's board cannot substitute for either. Check signs against
+the process document; a figure alone does not establish a cause.
+
+**Iterations.** Name whether the commitment was a goal or selection from settings, policy or
+caller. If unknown, state the assumption and report task results alongside any known goal.
+Where the starting selection and history permit, show task, result, planned and earned (whole
+estimates only; use count if no estimates). Do not count closed subtasks as progress. If finish
+times are absent, distinguish current state from state at period end. Report `velocity.periods`
+with its basis or `points_reason`; do not infer healthy progress from velocity alone. For
+unfinished tasks name a candidate cause or missing input, and suggest `decompose` for oversize
+work rather than default carry-over.
+
+Where comparable snapshots support it, report `comparison.forces`: `completed`, `abandoned`,
+`added`, `removed`, `re_estimated.delta` with `without_estimate`, and
+`estimate_appeared_or_lost`. `residual` is unfinished now. These are net changes; reconciling
+them against original remaining work needs a starting figure. Report whether a scope change
+was a recorded decision. With a missed communicated date, look up the tests for chosen delay,
+replan and slip before classifying it.
+
+**Flow.** Name the SLE or say there was no per-item promise; use a set forecast only if supplied.
+Report `throughput.window` with `arrivals.window` in counts. For cycle time show `n`, percentiles
+and their reasons when missing, and each item's `start_source`; small samples do not establish
+the tail. Report the `sle` hit share against the stated probability, flag `small_sample`, and
+turn misses into questions. Show started work's `work_item_age_days` at `age.reference_time`
+against those percentile lines; flag later finishes missing from the open set and null ages
+with their reasons. Label any creation-based age explicitly.
+
+Return the conclusion first in `findings`, with opened citations and unsupported comparisons in
+`not_covered`. The only proposed ops are comments recording a decision on its task, in
+`.task-master/changeset-review-period-<slug>.json`. Forecasts go to `schedule`; individual load is
+out of scope.

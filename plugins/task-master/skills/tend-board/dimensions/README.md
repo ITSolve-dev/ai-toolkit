@@ -1,6 +1,6 @@
 # tend-board: dimensions
 
-One file per dimension; `board-inspector` follows one per run, after *Every dimension* below.
+Use one file per inspection, after *Every dimension* below.
 
 | Dimension | The question it asks | Metrics it reads | Native history | Owns |
 |---|---|---|---|---|
@@ -16,13 +16,12 @@ One file per dimension; `board-inspector` follows one per run, after *Every dime
 ## Every dimension
 
 1. **Read the inputs**: the question file, the whole `[process]` section of the settings, and the
-   process document if named. Then the pages the dimension lists under *Read*; every finding cites
-   one. A case none settles: say the base has no page on it.
+   process document if named. Use the knowledge index to find and open the pages on the dimension's
+   checks; ground each finding in one. If the base does not cover a case, say so.
 2. **Leave out unmapped tasks** (null `kind`): they are `state-mapping`'s; say how many
    (`counts.unmapped`). Tasks examined: `counts.by_kind` over the kinds read, or `counts.total`.
-3. **Pass each sign through `wiki/reading-history/smell-is-not-a-finding.md`**, The rule. A pattern
-   the process document declares intended is not reported; a survivor is a question to the people
-   steering.
+3. **Check signs against the process document.** Report a surviving sign as a question to the
+   people steering.
 4. **Stay inside the dimension**: a sign another dimension owns (table) is left to it.
 5. **Read empty fields with care.** In a composed snapshot an empty `links`, `subtasks` or null
    `parent` may mean not read: `not_covered`, never "no link". Comments are never in the snapshot.

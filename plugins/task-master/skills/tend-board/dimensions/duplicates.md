@@ -12,15 +12,9 @@ tool's type for `duplicates` as the question names it. No type named: links are 
 reference check is `not_covered`. Only the scope the skill read is searched; say that an original
 outside it cannot be found.
 
-## Read
-
-- `wiki/intake/duplicate-reports.md` — the whole page decides this dimension:
-  - The discriminating test: one change closes both; shared wording is not the test.
-  - Kinds of duplicate: what each kind needs carried, and that an intentional resubmission means
-    the original has stalled.
-  - Sign of violation: the three board-state signs above, and that a missing reference is a
-    missing record, not harm.
-  - The rule: the order of the proposals (carry, link, close).
+Look up the duplicate test, duplicate kinds and what each must carry to the original. Shared
+wording is insufficient. An intentional resubmission signals a stalled original; an absent
+reference is a missing record, not evidence that a fact was lost.
 
 You cannot confirm from files that one change closes both, so every pair is a question with the
 reason you think so. Name the newer task, with the older as the candidate original.
@@ -40,5 +34,5 @@ stays open) is reported here, not under `link-contradictions`.
 
 The common shape (README), with the kind of duplicate from the page's table. Propose in the page's
 order: `comment` on the original carrying what is new, `link` with relation `duplicates`, `close`
-with `decide` and reason `duplicate`. Where the tool's help names a side effect of the link (it also
+with `decide` and reason `duplicate`. Where the adapter documents a side effect of the link (it also
 closes a task), repeat it in the link's `why`.

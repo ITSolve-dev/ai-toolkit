@@ -16,15 +16,8 @@ result is presented once.
 `markers`, `subtasks`. A task with subtasks only groups; judge its leaves. An empty `subtasks` in a
 composed snapshot: judge the task as a leaf and say so in `assumptions`.
 
-## Read
-
-- `wiki/cutting-work/unit-of-work.md` — The working tests, and A task that fails (what each failure
-  calls for).
-- `wiki/ordering/sequence-versus-wait.md` — Sign of violation; A handoff at the end is not a wait
-  inside; The rule that follows (cut at the wait).
-- `wiki/cutting-work/compound-task-text-signs.md` — Sign of violation (conjunctions, plurals and
-  generic terms are signals to look, not the sign; "when"/"if" and "and" inside one result are not
-  signs) and Catch-All Task.
+Look up both task tests, sequencing versus waiting and signals of compound work. Conjunctions,
+plurals and generic terms are cues to inspect whether the text names separate results.
 
 ## Not a finding
 
@@ -36,8 +29,7 @@ composed snapshot: judge the task as a leaf and say so in `assumptions`.
   kept it whole on purpose. If the task is `active`, ask whether it started before the delivery.
 - A "can ship alone" or "presented once" verdict in Boundaries, unless a marker or the history
   shows the parts delivered separately.
-- A thin `before_start` task: its cut is checked, its missing detail is not
-  (`wiki/task-content/conversation-moves-into-the-task.md`, When to do it).
+- A thin `before_start` task: check its cut, without flagging missing detail.
 - A decision the text points at but does not hold: `unwritten-decisions`. This dimension takes a
   wait only when the text names who outside holds it.
 

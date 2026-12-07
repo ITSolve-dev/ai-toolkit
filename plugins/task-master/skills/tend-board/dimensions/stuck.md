@@ -21,23 +21,10 @@ line; check stop markers only and name the missing inputs under `not_covered`. *
 `cycle_time.percentiles."70"`, with its `n` and each item's `start_source`; null, name it missing
 with `percentile_reasons`, never estimate it.
 
-## Read
-
-- `wiki/reading-history/work-item-age.md` — What it covers (no age before the start), What it does
-  not say (age names neither size nor waiting), What an audit needs.
-- `wiki/moving-work/board-rules-by-setup.md` — which expectation applies under which setup.
-- `wiki/moving-work/percentile-intervention-triggers.md` — The procedure (a question at the
-  checkpoint, before the line), Signs (past an 85th-percentile SLE, why nobody intervened), and
-  Which question comes first (read state before size).
-- `wiki/moving-work/blocked-work-counts-against-wip.md`, Policies for blocked work — a blocked task
-  past the age the project sets for leaving, with no decision, is a sign; no stated policy is one
-  board-level question.
-- `wiki/work-states/waiting-versus-blocked.md`, The test and the Agent executor note — waiting needs
-  an outside party and an expected end; a stop for a person's decision is blocked.
-- `wiki/work-states/started-and-finished-points.md`, Sign of violation — a `queued` task past the
-  started point and not moving.
-- `wiki/sizing/hidden-wip-in-large-items.md` — an `active` task with no marker: size or missing
-  information.
+Look up work item age, percentile checkpoints, blocked-work policy, and waiting versus
+blocked. Check for queued work past the started point that has stopped moving, and for marked
+work past the project's escalation point with no decision. If no escalation policy is stated,
+ask one board-level question. Waiting needs an outside party and an expected end.
 
 ## Not a finding
 
@@ -57,7 +44,7 @@ the snapshot, so whether anyone acted is part of the question.
 
 Propose a `comment` asking the state-before-size question the pages give for the task's state.
 Where `[process].executor` is `agent` or `mixed`, ask the blocker question first: a stop for a
-person's decision is blocked, not waiting (waiting-versus-blocked, Agent executor note). The
+person's decision is blocked, not waiting. The
 snapshot cannot tell blocked from waiting, so add no marker: on a stopped task with no marker, the
 comment asks what it waits on and who acts, naming the marker each answer sets (its label in
 `marker_specs`). Never a move out of the state: a blocked task stays and counts. An `active` task

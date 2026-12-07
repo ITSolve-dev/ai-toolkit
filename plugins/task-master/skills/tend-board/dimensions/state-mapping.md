@@ -17,14 +17,10 @@ tool reports a mismatch on the first task it reads; this shows the extent. Findi
   snapshot cannot say whether the entry or the board is wrong.
 
 **Scope:** the snapshot's mapping fields above and `marker_specs`; each task's `status`, `category`
-and `kind`; `counts`. How a kind is derived: `skills/init/settings.md` under the plugin root.
+and `kind`; `counts`. See [how kinds are derived](../../init/settings.md#how-a-tasks-kind-is-decided).
 
-## Read
-
-- `wiki/work-states/distinguishable-work-states.md` — What the plugin can treat as canonical (five
-  kinds and two markers, a classification and not a column list); Reading the result (criteria 2,
-  3 and 9 break the numbers); Judging a Board's Columns ("no board police").
-- `wiki/work-states/column-versus-attribute.md`, Sign of violation — a stop is an attribute.
+Look up distinguishable work states, the effect of ambiguous columns on counts, and the
+distinction between a stage and a marker.
 
 ## Not a finding
 

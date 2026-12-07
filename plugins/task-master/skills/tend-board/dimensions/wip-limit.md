@@ -15,18 +15,10 @@ per task.
 status limit counts every task in that status, whatever its kind. The metrics count by position, so
 blocked tasks are already in the breach list; never subtract them yourself.
 
-## Read
-
-- `wiki/moving-work/wip-control.md` — The rule (an exception is stated in advance), Sign of
-  violation, and Which holds under which setup (flow requires a bound; iterations with an agent
-  executing should add one).
-- `wiki/moving-work/board-rules-by-setup.md`, Agent executor note — why the period does not restrain
-  the moment.
-- `wiki/moving-work/expedite-lane.md` — an expedite lane with its own limit counts against that
-  limit, not the board's.
-- `wiki/moving-work/blocked-work-counts-against-wip.md`, Why — blocked tasks count. If the process
-  document excludes them, follow it and say once where the base disagrees.
-- `wiki/moving-work/what-may-move.md`, Kanban Guide: a capacity signal — what a breach asks for.
+Look up WIP control for the setup, capacity signals, blocked work and expedite exceptions.
+Flow needs a bound; an iteration alone does not constrain an agent's concurrent work. An
+expedite lane with its own limit counts against that limit. If project policy excludes blocked
+items, say where it differs from the base and follow it with the evidence available.
 
 ## Not a finding
 
