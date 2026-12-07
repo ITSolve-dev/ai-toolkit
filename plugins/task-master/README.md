@@ -2,61 +2,55 @@
 
 Board management and planning as an expert the working agent calls. The agent hands over a problem
 and its context: a design doc to cut into tasks, a backlog to size, a sprint to review. The plugin
-works in its own context, grounded in a curated knowledge base, and returns a result with the page
-each judgement rests on. What to do with that result stays the caller's decision.
+returns a result with the page each judgement rests on. The caller decides what to do with it.
 
 Status: 0.1.0, first release. Design:
 [`docs/specs/2026-08-24-task-master-design.md`](../../docs/specs/2026-08-24-task-master-design.md).
 
-## Install
-
-```
-/plugin marketplace add ITSolve-dev/ai-toolkit
-/plugin install task-master@ai-toolkit
-```
-
-On Claude Code 2.1.275 or later this works in one step:
-
-```
-/plugin install task-master --marketplace ITSolve-dev/ai-toolkit
-```
-
 ## Use it
 
+Install via the [toolkit's installation instructions](../../README.md). In OpenCode, use
+`@task-master-<name>` for any skill in the table below:
+
+```text
+@task-master-ask How do I tell whether a task is too big?
+@task-master-decompose docs/specs/notifications.md
+@task-master-init
+@task-master-tend-board sprint:24
+@task-master-board apply .task-master/changeset-tend-board-sprint-24.json
 ```
-/task-master:ask how do I tell whether a task is too big?
-/task-master:decompose docs/specs/notifications.md
-/task-master:init                          # once per project, before any board skill
-/task-master:tend-board sprint:24
-/task-master:board apply .task-master/changeset-tend-board-sprint-24.json
-```
+
+In Claude Code, use `/task-master:<name>`, for example `/task-master:ask`. Run `init` once per
+project before using a skill that reads from the board.
+
+The skills carry their procedures and locate bundled resources relative to their installed files.
+They use isolated agents where the host supports delegation and can follow the same procedures in
+the calling session otherwise. Board writes require your approval.
 
 ## How it works
 
-The working agent calls a skill; the skill hands the judging to an agent, which reads the base and
-cites the page behind each judgement; the result comes back to the caller, who decides. Where the
-base has no page, the agent says so instead of answering from general knowledge.
+Whether delegated or run in the calling session, a skill cites the pages it opened for its
+judgements and identifies gaps in the base.
 
-1. **Set up, once: `init`.** Finds the board tool from its `--help`, writes `[process]` into the
-   project's workflow config, proposes permission rules (reads allowed, writes prompt), adds
+1. **Set up, once: `init`.** Checks the selected board adapter, writes `[process]` into the
+   workflow config, proposes permission rules, and adds
    `.task-master/` to `.gitignore`.
-2. **Ask: `ask` → `guide`.** A question about organizing work, answered from the base with citations.
-3. **Plan: `decompose`, `estimate`, `schedule` → `planner`.** A document becomes a tree of tasks
+2. **Ask: `ask`.** A question about organizing work, answered from the base with citations.
+3. **Plan: `decompose`, `estimate`, `schedule`.** A document becomes a tree of tasks
    (parents, subtasks, the order between them); tasks get relative sizes; sized tasks are laid over
    iterations from the team's velocity, the date given as a range, or as a forecast under flow.
    Works on text, needs no board, writes nothing to it.
-4. **Look at the board: `triage`, `tend-board`, `review-period`, `visualize` → `board-inspector`.**
-   The skill, in your context, reads the board into a snapshot file and runs the metrics script; the
-   agent sees only those files and one question, and returns findings and, where something should
-   change, a changeset file. The shared steps are in `skills/board/inspector-run.md`.
-5. **Write: `board`.** The only way anything reaches the board. It applies a changeset from step 3
-   or 4: a preview first, then a permission prompt you answer before the write runs. Before a first write it asks
-   whether the tree is already on the board, what to do when the tree is deeper than the board nests,
-   and how to record order where the board has no `blocks` link.
+4. **Look at the board: `triage`, `tend-board`, `review-period`, `visualize`.**
+   The calling skill takes a snapshot and runs the metrics script. Each inspection uses only its
+   named files and one question. It returns findings and, where something should change, a changeset.
+   The shared steps are in [inspector-run.md](skills/board/inspector-run.md).
+5. **Apply proposals: `board`.** Shows the adapter's batch preview and obtains your approval before
+   writing. Before sending a task tree it checks whether the tree is already on the board, what to
+   do when the tree is deeper than the board nests, and how to record order where the board has no
+   `blocks` link.
 
-Every skill replies in one shape: caveats, findings with their pages, questions for the person, the
-changeset path, and what the caller must do itself (`needs_caller`), such as asking someone or
-editing the process document.
+`ask` returns a cited answer. Planning and inspection results report relevant caveats, open
+questions, proposed changeset paths, and actions for the caller (`needs_caller`).
 
 ## Skills
 
@@ -73,37 +67,30 @@ editing the process document.
 | `review-period` | A past sprint or flow window against what was promised at its start    | Yes, or a snapshot passed in |
 | `visualize`     | One question about the board, answered with one Mermaid chart           | Yes, or figures passed in    |
 
-The four planning skills need no board because they work on what they are handed. A board skill
+`ask`, `decompose`, `estimate`, and `schedule` can work from supplied inputs. A board skill
 running on text or a passed-in snapshot says which checks that left out: on items given as text,
 `triage` cannot look for duplicates already on the board.
 
 ## Agents
 
-| Agent             | Tools                     | Input → output                                    |
-| ----------------- | ------------------------- | ------------------------------------------------- |
-| `guide`           | `Read, Grep, Glob`        | a question → an answer citing the pages it read   |
-| `planner`         | `Read, Grep, Glob, Write` | work to organize → tasks, estimates, a layout     |
-| `board-inspector` | `Read, Grep, Glob, Write` | a snapshot and one question → findings or a chart |
-
-None of them can touch the board: none has `Bash` or an MCP tool, and the tool list is the boundary,
-not the prompt. `Write` lets two of them leave their result in a file instead of passing it back
-through your context. The skills that read the board run in your context, take a snapshot into a
-file and fork the judging into an agent, which sees only that file. A command against the board
-therefore always runs where you can see it.
+`guide` answers questions from the wiki, `planner` returns tasks and estimates, and `board-inspector`
+answers one question over a snapshot. Where the host supports scoped permissions, delegated agents
+can be given file access without access to the board adapter. In the calling session, keeping
+judgement separate from board operations is a rule of the skill; it does not change the session's
+permissions. `planner` and `board-inspector` write artifacts under `.task-master/`; the host
+enforces that location only if the write permissions are scoped to it.
 
 ## The board
 
-The plugin names no board tool. A project may reach its board through an adapter, its tracker's own
-CLI or an MCP server, and its own scripts use the same tool, so the plugin uses what the project
-already has rather than carrying a tool of its own. The plugin keeps no file of its own: it reads the
-project's workflow config file, the one `CLAUDE.md` or `AGENTS.md` names, else `workflow.toml` at
-the root. `[board]` there belongs to the board tool, `[board.labels]` and `[board.size]` are the
-project's labels and estimate scale, and `[process]` is how the team works, which the plugin owns.
-`init` finds the tool, shows what it found for you to confirm, asks only for what is missing, and
-brings the board to the file. Each board skill reads the tool's `--help` on every run and uses only
-what it documents. A task's kind comes from its status's category on the board, or from
-`[process.kinds]` where the tool gives none; a status with neither is named on the first read, not
-guessed into a kind; the fix is a rerun of `init`. Full list: `skills/init/settings.md`.
+Task-master accesses the board through the adapter the project selects. The working agent can
+make a single-task move itself under the project's rules; `board` can show the guarded command.
+The plugin uses one workflow config: the file named in the project's agent instructions, or
+`workflow.toml` at the project root if none is named. `[board]` uses the adapter's format;
+`[board.labels]` and `[board.size]` define the project's labels and estimate scale; `[process]`
+describes how the team works. `init` confirms the adapter, the board, and missing settings before
+making changes. On each run, board skills use the capabilities documented in the adapter CLI's
+help or the selected MCP tools' schemas. An unmapped status is reported on the first read; rerun
+`init` to resolve it. See [settings](skills/init/settings.md) for details.
 
 ### Where the tool falls short
 
@@ -116,35 +103,32 @@ the tool nor a fallback can do, the skill does not do, and says so.
 | Snapshot of a scope                 | Composed from separate reads by the plugin's script                                           | Not atomic: an edit between reads lands in it partly                         |
 | History and time in state           | Analysis that needs it is declared unavailable; age counts from creation and is labelled so   | A task stuck in a state looks the same as one long open                      |
 | Move that checks the expected state | Read the task, refuse on mismatch, then move; never allowed in advance                         | Another step can land between the read and the move                          |
-| Batch with preview                  | One write per operation, in order, each under its own prompt; ids written back after each, so a rerun skips what is done | As many prompts as operations; the set cannot be refused whole before the first write |
+| Batch with preview                  | One write per operation, in order, each approved separately; ids written back after each, so a rerun skips what is done | As many approvals as operations; some writes can land before a later one is declined |
 | Link to a task not yet created      | Create first, then link by the ids in the changeset file                                       | A failure between the two leaves tasks unlinked until the rerun              |
 | List of iterations                  | The caller or the person names them                                                            | —                                                                            |
-| Contract version                    | The tool's help is read on every run; only what it documents is used                           | A behaviour change the help does not show goes unnoticed                     |
+| Contract version                    | Use capabilities documented by the adapter on each run                                        | Undocumented behaviour changes can go unnoticed                              |
 
 ### Permissions
 
-`init` proposes rules for `.claude/settings.json` as a fragment you add yourself:
+`init` proposes permission rules for you to add in your host:
 
-- every read the skills run is allowed by its fixed prefix;
+- allow reads in advance only when the rule matches the documented read command and excludes
+  arguments that can change its effect;
 - every write is left to a prompt;
 - a single-task move is allowed in advance only where the tool itself checks the expected state,
   because a move nobody is asked about must refuse when the task has already moved on.
 
-A read whose arguments reach beyond reading, such as a pass-through to the raw API, is never allowed.
-Where the tool accepts flags before the subcommand, a rule on the command's prefix can be passed
-around, and `init` says that only the prompt on writes then protects the board.
+A raw API pass-through is not an allowed read. If options can precede the subcommand and defeat
+prefix matching, rely on the approval prompt rather than granting that prefix.
 
 ### Writes
 
 What the plugin works out itself (tasks from `decompose`, closings from `triage`, fixes from
 `tend-board`) comes back as a changeset file in `.task-master/`, with a short summary and the file's
-path. Nothing reaches the board until `board` applies it. Where the tool previews a batch, `board`
-shows that output verbatim and the apply command's prompt is your approval. On the sequential path,
-each operation runs as its own command under its own prompt.
-
-The prompt is what a model cannot answer for you. A subagent's reply reaches the leading agent, not
-you, so a changeset approved by passing it along would be the model approving its own write. In
-modes that skip permission prompts this protection is gone, and the plugin cannot replace it.
+path. `board` shows the adapter's preview verbatim, or the exact operation and its documented
+effects if the adapter cannot preview. It obtains your approval through the host's permission
+prompt or asks you explicitly if the host offers no prompt. Sequential writes are approved
+individually. A subagent's reply is a proposal; only the person authorizes the write.
 
 `.task-master/` lives for one run and is not a store: the board stays the only record. `init` adds it
 to `.gitignore`.
@@ -177,29 +161,25 @@ holds the charter and the record of these decisions.
 
 ## What has been checked live
 
-Run on four sandbox boards (GitLab Free, GitHub Projects, Linear, Jira Cloud), with the board
-command line at 0.2.1 for the GitLab rerun: `init` on all four, `decompose` → `board` on all four,
-`tend-board` on GitLab, GitHub and Jira. Not yet run on a live board: `triage`, `review-period`,
-`visualize`, and `estimate`/`schedule` with board history; they use the same snapshot and
-metrics path `tend-board` exercised. Also unchecked: permission rules built on
-`${CLAUDE_PLUGIN_ROOT}` on Windows.
+Release checks used four sandbox boards (GitLab Free, GitHub Projects, Linear, Jira Cloud):
+`init` and `decompose` → `board` on all four, and `tend-board` on GitLab, GitHub and Jira.
+The GitLab rerun used the board adapter at 0.2.1. An exploratory `review-period` run edited raw
+board data by hand; the current skill stops on a rejected read, so an end-to-end run on unmodified
+data remains unconfirmed. Live coverage for `triage`, `visualize`, and `estimate`/`schedule` with
+board history also remains unconfirmed.
 
 ## Requires
 
-- **Python 3.11 or later** for the snapshot and metrics scripts, which read TOML with `tomllib`.
-- **`llm-wiki`**, a declared dependency, enabled with this plugin. The bundled base is an
-  [llm-wiki](../llm-wiki): it powers answering (`wiki-query`) and maintaining the base
-  (`wiki-ingest`, `wiki-lint`, `wiki-serve`, `wiki-keeper`).
+- **Python 3.11 or later** for the bundled scripts. `snapshot.py` validates and normalizes adapter
+  reads; `board_metrics.py` computes figures from that snapshot and records gaps in the data.
+- The Claude Code marketplace installs [llm-wiki](../llm-wiki) as a dependency. Skills can read
+  the bundled knowledge files directly at runtime. Maintainers can use llm-wiki to ingest, lint,
+  and preview the base.
 
 ## Extending tend-board
 
-A dimension exists only where a base page states a rule with a sign readable from a snapshot. Its
-file names that page at each step, says what does not count, and gets a row in
-`skills/tend-board/dimensions/README.md`.
-
-Two rules have a page and no dimension yet: backward moves (`wiki/moving-work/backward-movement.md`),
-which now have transitions to read, and work in progress per assignee
-(`wiki/moving-work/wip-per-executor.md`, `wip.by_assignee` in the metrics).
+Add a dimension when a rule in the base has an observable sign in the snapshot or metrics. Define
+when the sign counts and record the check in the [dimension index](skills/tend-board/dimensions/README.md).
 
 ## Layout
 

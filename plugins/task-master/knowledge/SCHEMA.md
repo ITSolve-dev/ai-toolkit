@@ -157,9 +157,8 @@ them. Their number should go down, not up.
   extension read as the source's, which is the failure most damaging to a base whose value is that a
   reader can go and check.
 - **Pages are not compressed.** The words a compressor drops as filler are the ones that say who claims
-  something, how sure, and where it applies, and on this base they are the claim. Measured on
-  2026-11-03, see the log below. Any later attempt runs `tools/verify_compressed.py` against the readable
-  tag and `tools/repair_compressed.py` on what fails, and is tried on a pilot before the base.
+  something, how sure, and where it applies, and on this base they are the claim. See the 2026-11-03
+  pilot in the notes below.
 
 ### Held-out material
 
