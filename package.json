@@ -11,7 +11,8 @@
     "plugins/domain-driven-guide",
     "plugins/llm-wiki",
     "plugins/spartan",
-    "plugins/spec-driven-guide"
+    "plugins/spec-driven-guide",
+    "plugins/task-master"
   ],
   "dependencies": {
     "@opencode/plugin": "2.4.1",

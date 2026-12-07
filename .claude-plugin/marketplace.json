@@ -47,6 +47,16 @@
       "description": "Short answers in any language: the conclusion first, then only what the reader needs to act on it. Cuts sentences that carry nothing rather than grammar, so it works in Russian as well as English. Levels lite, full and ultra.",
       "version": "0.1.1",
       "category": "workflow"
+    },
+    {
+      "name": "task-master",
+      "source": "./plugins/task-master",
+      "description": "Board management and planning as an expert the working agent calls: decomposition, estimation, scheduling, triage, board review and period analysis, each grounded in a curated knowledge base bundled with the plugin. Board access goes through whatever tool the project already uses for its board.",
+      "version": "0.1.0",
+      "category": "workflow",
+      "dependencies": [
+        "llm-wiki"
+      ]
     }
   ]
 }

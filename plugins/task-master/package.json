@@ -1,0 +1,20 @@
+{
+  "name": "@itsolve-dev/opencode-task-master",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./server.ts"
+  },
+  "files": [
+    "server.ts",
+    "plugin.json",
+    "agents",
+    "skills",
+    "scripts",
+    "knowledge"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "2.4.1",
+    "yaml": "^2.8.0"
+  }
+}
